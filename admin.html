@@ -15,12 +15,12 @@ button.red{background:#d8151c}button.line{background:#fff;color:#161a17;border:1
 #prev{display:block;max-width:100%;margin-top:10px}
 #msg{position:sticky;bottom:0;background:#fff3c4;padding:10px;border-radius:8px;margin-top:14px;overflow-wrap:anywhere}
 .row{border-bottom:1px solid #ddd;padding:10px 0}.row div{display:flex;gap:8px}.row button{margin-top:6px}
-ol{padding-left:22px}a{color:#0b57d0}
+summary{margin-top:12px;background:#fff3c4;padding:10px;border-radius:8px;font-weight:700;cursor:pointer}ol{padding-left:22px}a{color:#0b57d0}
 </style></head><body><main>
 <header><div class="logo"><b>VOI</b><span>Voice of Iqbal</span></div><div><strong>খবর দিন</strong><br><a href="./">ওয়েবসাইট দেখুন</a></div></header>
 
-<section id="setup" hidden>
-<h3>একবারের সেটআপ</h3>
+<details id="setup" hidden>
+<summary>⚠️ প্রথমবার পোস্ট করতে একটা চাবি বসাতে হবে (এখানে চাপ দিন)</summary>
 <ol>
 <li><a href="https://github.com/settings/personal-access-tokens/new?name=VOI+news&contents=write&expires_in=366" target="_blank" rel="noopener">এখানে চাপ দিয়ে চাবি (token) বানান</a></li>
 <li><b>Repository access</b> থেকে <b>Only select repositories</b> দিন, তারপর <b>voice-of-iqbal</b> বাছুন।</li>
@@ -31,7 +31,7 @@ ol{padding-left:22px}a{color:#0b57d0}
 <p>এই চাবি কাউকে পাঠাবেন না। এটা শুধু আপনার ফোনেই থাকবে।</p>
 <input id="tok" type="password" placeholder="github_pat_..." autocomplete="off">
 <button id="savetok">চালু করুন</button>
-</section>
+</details>
 
 <section id="form" hidden>
 <label for="photo">১. ফটোকার্ড</label><input id="photo" type="file" accept="image/*"><img id="prev" alt="" hidden>
@@ -42,9 +42,9 @@ ol{padding-left:22px}a{color:#0b57d0}
 <p>তারিখ: <b id="date"></b></p>
 <button id="pub" class="red">পোস্ট করুন</button>
 <button id="cancel" class="line" hidden>সম্পাদনা বাতিল</button>
-<div id="done" hidden><p>খবরের লিঙ্ক:</p><input id="link" readonly><button id="copy">লিঙ্ক কপি করুন</button></div>
+<div id="done" hidden><p><b>এই খবরের লিঙ্ক। শুধু এটাই ফেসবুকের কমেন্টে দিন:</b></p><input id="link" readonly><button id="copy">লিঙ্ক কপি করুন</button></div>
 <h3>আগের খবর</h3><div id="list"></div>
-<label for="ban">সাইটের উপরের ব্যানার বদলান</label><input id="ban" type="file" accept="image/*">
+<label for="ban">সাইটের নামের পেছনের ছবি (ব্যাকগ্রাউন্ড) দিন</label><input id="ban" type="file" accept="image/*">
 <input id="rep" type="file" accept="image/*" hidden>
 <button id="logout" class="line">এই ফোন থেকে চাবি মুছুন</button>
 </section>
@@ -155,6 +155,7 @@ const remove=(id,title)=>run(async()=>{
   say('মুছে ফেলা হয়েছে');await list();
 });
 $('pub').onclick=()=>run(async()=>{
+  if(!token){$('setup').open=true;$('setup').scrollIntoView();return say('আগে উপরের চাবিটা বসান। আপনার লেখা সেভ থাকবে।')}
   const file=$('photo').files[0],title=$('title').value.trim(),body=$('body').value.trim(),author=$('author').value.trim(),cat=$('cat').value,old=editing;
   if((!file&&!old)||!title||!body||!author)return say('ফটোকার্ড, শিরোনাম, বিস্তারিত ও নাম সবগুলো দিন');
   say(old?'সেভ হচ্ছে...':'পোস্ট হচ্ছে...');$('done').hidden=true;
@@ -171,7 +172,7 @@ $('pub').onclick=()=>run(async()=>{
     return [...(img?[{path:id+'.jpg',b64:img}]:[]),{path:id+'.html',text:page(id,title,body,author,date,cat)},{path:'index.html',text:next}];
   });
   $('link').value=SITE+id+'.html';$('done').hidden=false;
-  stopEdit();
+  stopEdit();if(!old)store.set('voi_draft','');
   await list();
   if(old)say('সেভ হয়েছে। ১-৩ মিনিট পরে সাইটে দেখা যাবে। লিঙ্ক আগেরটাই থাকবে।');else wait($('link').value);
 });
@@ -194,10 +195,14 @@ $('ban').onchange=()=>photoTo($('ban'),'banner.jpg',1600);
 $('photo').onchange=()=>{const f=$('photo').files[0];$('prev').hidden=!f;if(f)$('prev').src=URL.createObjectURL(f)};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('link').value);say('লিঙ্ক কপি হয়েছে')}catch(e){$('link').select();say('লিঙ্কটা চেপে ধরে কপি করুন')}};
 function show(){
-  $('setup').hidden=!!token;$('form').hidden=!token;
+  $('setup').hidden=!!token;$('form').hidden=false;$('logout').hidden=!token;
   $('date').textContent=today();$('author').value=store.get('voi_author')||'Iqbal Hosain';
   if(token)run(list);
 }
+// keep the typed text if the page is closed
+const draft=()=>{if(!editing)store.set('voi_draft',JSON.stringify([$('title').value,$('body').value]))};
+$('title').oninput=$('body').oninput=draft;
+try{const [t,b]=JSON.parse(store.get('voi_draft'));$('title').value=t;$('body').value=b}catch(e){}
 $('savetok').onclick=()=>run(async()=>{
   token=$('tok').value.trim();if(!token)return say('চাবিটা পেস্ট করুন');
   say('যাচাই করছি...');
