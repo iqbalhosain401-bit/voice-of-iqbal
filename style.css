@@ -116,3 +116,4 @@ footer{background:#0b1f14;padding:28px 16px}
 .banner strong{font-size:19px}.banner small{font-size:12px}
 .tip{margin-top:auto;max-width:48%}.tip p{font-size:14px;min-height:6.2em}
 }
+.banner:not(:has(img)){aspect-ratio:auto;height:270px}
