@@ -44,6 +44,19 @@ if(grid){
   grid.classList.add('js');search.oninput=filter;filter();
 }
 
+const banner=$('.banner');
+if(banner){
+  const tips=['সত্য বলুন, যদিও তা কঠিন হয়।','যাচাই না করে কোনো খবর ছড়াবেন না।','মানুষের উপকার করুন, প্রতিদানের আশা ছাড়াই।','সততাই সবচেয়ে বড় সম্পদ।','কথা বলার আগে ভাবুন, আপনার কথা কাউকে কষ্ট দিচ্ছে কি না।','আজকের কাজ আজই শেষ করুন।','মতের অমিল হলেও মানুষকে সম্মান করুন।'];
+  const box=el('div','tip');const t=el('p','',tips[0]);box.append(el('span','','আজকের উপদেশ'),t);banner.append(box);
+  let i=0;setInterval(()=>{i=(i+1)%tips.length;t.textContent=tips[i]},6000);
+}
+
+const foot=$('footer');
+if(foot&&!$('.contact',foot)){
+  const p=el('div','contact','যোগাযোগ ও বিজ্ঞাপন: ');const m=el('a','','iqbalhosain401@gmail.com');m.href='mailto:iqbalhosain401@gmail.com';p.append(m);
+  $('b',foot).after(p);
+}
+
 if(article){
   const url=location.origin+location.pathname;
   const share=$('.share',article);

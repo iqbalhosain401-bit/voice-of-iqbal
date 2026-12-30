@@ -65,3 +65,54 @@ footer b{display:block;font-size:21px;color:#ffe27a}
 .more h4{margin:0;font:700 16px/1.55 "Noto Serif Bengali",serif}
 .more time{color:var(--red);font-size:13px}
 @media(max-width:640px){.card:not(:first-child):not(:has(img)){display:block}}
+
+/* professional theme */
+body{background:#e9ecea}
+.wrap{max-width:1040px;box-shadow:0 0 30px rgba(0,0,0,.08)}
+.top{background:#0b1f14;padding:5px 16px}
+.banner{aspect-ratio:auto;min-height:168px;align-items:flex-start;padding:22px 20px;overflow:hidden;isolation:isolate;background:linear-gradient(120deg,#0a4a24,#0f6b33 60%,#14823f)}
+.banner img{z-index:-2}
+.banner::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(4,28,14,.82),rgba(4,28,14,.25))}
+.banner b{font-size:30px;padding:2px 10px 2px 18px}
+.banner strong{font:700 34px/1.3 Georgia,serif;margin-top:6px}
+.banner small{font-size:16px;color:#ffe27a;border-top:2px solid var(--red);padding-top:3px}
+.menu{background:#fff;border-bottom:3px solid var(--green);box-shadow:0 2px 6px rgba(0,0,0,.07);scrollbar-width:none}
+.menu a{color:var(--fg);padding:10px 15px}
+.menu a:first-child{color:var(--fg)}
+.menu a.on,.menu:not(:has(.on)) a:first-child{background:var(--green);color:#fff}
+.ticker{border-bottom:1px solid var(--line);background:#fbfbfb}
+.content{padding:20px 18px 36px}
+.section{border-bottom:2px solid var(--line)}
+.section span{background:none;color:var(--fg);border-left:5px solid var(--red);border-bottom:2px solid var(--red);margin-bottom:-2px;padding:2px 12px}
+.grid{gap:20px}
+.grid .card{border:1px solid var(--line);border-radius:8px;overflow:hidden;padding:0 12px 12px;background:#fff}
+.grid .card img{width:calc(100% + 24px);max-width:none;margin:0 -12px}
+.grid .card:hover{box-shadow:0 6px 18px rgba(0,0,0,.1)}
+.grid .card:hover h2{color:var(--green)}
+.full h1{color:var(--fg)}
+.meta{border-left:4px solid var(--red);padding-left:10px}
+footer{background:#0b1f14;padding:28px 16px}
+.contact{margin:8px 0 12px}.contact a{color:#fff;text-decoration:underline;overflow-wrap:anywhere}
+@media(max-width:640px){
+.banner{min-height:150px;padding:18px 16px}.banner strong{font-size:28px}
+.grid{gap:14px}
+.grid .card:not(:first-child):not(.lead){padding:10px}
+.grid .card:not(:first-child):not(.lead) img{width:100%;margin:0}
+}
+
+/* photo header */
+.banner{aspect-ratio:1280/767;max-height:480px;width:100%;justify-content:flex-end;background:#0c0d0e}
+.banner img{object-position:right 12%}
+.banner::after{background:linear-gradient(90deg,rgba(0,0,0,.75),rgba(0,0,0,.35) 45%,transparent 65%)}
+.banner b,.banner strong,.banner small{max-width:55%}
+.banner b{font-size:28px}
+.tip{margin-top:14px;max-width:46%;border-left:4px solid var(--red);padding-left:10px}
+.tip span{display:block;font-size:13px;color:#ffe27a;font-weight:700}
+.tip p{margin:2px 0 0;font:700 21px/1.55 "Noto Serif Bengali",serif;min-height:3.1em}
+@media(max-width:640px){
+.banner{aspect-ratio:auto;height:290px;padding:14px 12px;justify-content:flex-start}
+.banner img{object-position:72% top}
+.banner b{font-size:21px;letter-spacing:5px;padding:1px 6px 1px 11px}
+.banner strong{font-size:19px}.banner small{font-size:12px}
+.tip{margin-top:auto;max-width:48%}.tip p{font-size:14px;min-height:6.2em}
+}
