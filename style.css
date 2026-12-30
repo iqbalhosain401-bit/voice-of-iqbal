@@ -43,3 +43,25 @@ footer{background:#111;color:#fff;text-align:center;padding:20px 14px;border-top
 footer b{display:block;font-size:21px;color:#ffe27a}
 .banner b{background:var(--red);font:700 34px Georgia,serif;letter-spacing:8px;padding:0 12px 0 20px}.banner strong{font-size:22px}.banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .body p{margin:0 0 14px}
+
+/* portal */
+.menu a:first-child{background:none}
+.menu a.on,.menu:not(:has(.on)) a:first-child{background:var(--red)}
+.ticker span a{margin-inline:10px}.ticker span i{color:var(--red);font-style:normal;font-size:11px}
+.ticker div:hover span{animation-play-state:paused}
+.search{width:100%;font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:8px;margin-bottom:14px}
+.card[hidden]{display:none!important}
+.grid.js .card:first-child:not(.lead){grid-column:auto}
+.grid.js .card:first-child:not(.lead) h2{font-size:18px}
+.grid .card.lead{display:block;grid-column:1/-1}
+.grid .card.lead img{margin:0;aspect-ratio:auto;max-height:620px;object-fit:contain;background:#111}
+.grid .card.lead h2{font-size:23px}.grid .card.lead p{display:block}
+.none{color:var(--mut);text-align:center}
+.share button{font:700 17px "Hind Siliguri",sans-serif;background:#222;color:#fff;border:0;border-radius:6px;padding:6px 18px;cursor:pointer}
+.share a.wa{background:#128c4a}
+.more{max-width:700px;margin:30px auto 0}
+.more .row{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.more img{width:110px;aspect-ratio:4/3;object-fit:cover;flex:none}
+.more h4{margin:0;font:700 16px/1.55 "Noto Serif Bengali",serif}
+.more time{color:var(--red);font-size:13px}
+@media(max-width:640px){.card:not(:first-child):not(:has(img)){display:block}}
