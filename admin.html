@@ -9,7 +9,7 @@ header{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:4px
 .logo b{display:block;background:#d8151c;font:700 22px Georgia,serif;letter-spacing:5px;padding-left:5px}
 .logo span{display:block;background:#0f6b33;font-size:11px;font-weight:700}
 label{display:block;font-weight:700;margin-top:14px}
-input,textarea,button{box-sizing:border-box;width:100%;font:inherit;padding:11px;border:1px solid #c8cfca;border-radius:8px}
+input,textarea,select,button{box-sizing:border-box;width:100%;font:inherit;padding:11px;border:1px solid #c8cfca;border-radius:8px}
 button{margin-top:14px;background:#0f6b33;color:#fff;border:0;font-weight:700}
 button.red{background:#d8151c}button.line{background:#fff;color:#161a17;border:1px solid #c8cfca}
 #prev{display:block;max-width:100%;margin-top:10px}
@@ -37,9 +37,11 @@ ol{padding-left:22px}a{color:#0b57d0}
 <label for="photo">১. ফটোকার্ড</label><input id="photo" type="file" accept="image/*"><img id="prev" alt="" hidden>
 <label for="title">২. শিরোনাম</label><textarea id="title" rows="3"></textarea>
 <label for="body">৩. বিস্তারিত</label><textarea id="body" rows="10"></textarea>
+<label for="cat">বিভাগ</label><select id="cat"><option>সারাদেশ</option><option>রাজনীতি</option><option>নির্বাচন</option><option>প্রশিকা ও এনজিও</option><option>খেলাধুলা</option><option>শোক সংবাদ</option><option>অন্যান্য</option></select>
 <label for="author">প্রতিবেদকের নাম</label><input id="author">
 <p>তারিখ: <b id="date"></b></p>
 <button id="pub" class="red">পোস্ট করুন</button>
+<button id="cancel" class="line" hidden>সম্পাদনা বাতিল</button>
 <div id="done" hidden><p>খবরের লিঙ্ক:</p><input id="link" readonly><button id="copy">লিঙ্ক কপি করুন</button></div>
 <h3>আগের খবর</h3><div id="list"></div>
 <label for="ban">সাইটের উপরের ব্যানার বদলান</label><input id="ban" type="file" accept="image/*">
@@ -54,7 +56,7 @@ const SITE='https://'+OWNER+'.github.io/'+REPO+'/';
 const API='https://api.github.com/repos/'+OWNER+'/'+REPO;
 const $=id=>document.getElementById(id);
 const store={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-let token=store.get('voi_token'),busy=false,repId='';
+let token=store.get('voi_token'),busy=false,repId='',editing=null;
 const say=t=>{$('msg').hidden=!t;$('msg').textContent=t};
 const E=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const today=()=>new Date().toLocaleDateString('bn-BD',{timeZone:'Asia/Dhaka',day:'numeric',month:'long',year:'numeric'});
@@ -87,7 +89,7 @@ function jpeg(file,max){
       URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.86).split(',')[1])};
     im.onerror=()=>no(new Error('ছবিটা খোলা যায়নি'));im.src=u});
 }
-function page(id,title,body,author,date){
+function page(id,title,body,author,date,cat){
   const paras=body.split(/\n+/).map(p=>p.trim()).filter(Boolean);
   const url=SITE+id+'.html';
   const tick='<span>সত্যের সন্ধানে • সত্য ও ন্যায়ের পথে • Voice of Iqbal • সত্যের সন্ধানে • সত্য ও ন্যায়ের পথে • </span>';
@@ -97,15 +99,15 @@ function page(id,title,body,author,date){
 <meta property="og:type" content="article"><meta property="og:title" content="${E(title)}"><meta property="og:description" content="${E((paras[0]||'').slice(0,160))}"><meta property="og:image" content="${SITE+id}.jpg"><meta property="og:url" content="${url}">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;700&family=Noto+Serif+Bengali:wght@700&display=swap">
 <link rel="stylesheet" href="style.css"></head><body><div class="wrap">
-<div class="top"><span>${date}</span><span>সত্যের সন্ধানে</span></div>
-<a class="banner" href="./" title="Voice of Iqbal"><b>VOI</b><strong>Voice of Iqbal</strong><small>সত্যের সন্ধানে</small><img src="banner.jpg" alt="Voice of Iqbal" onerror="this.remove()"></a>
+<div class="top"><span></span><span>সত্যের সন্ধানে</span></div>
+<a class="banner" href="./" title="Voice of Iqbal"><b>VOI</b><strong>Voice of Iqbal</strong><small>সত্য ও ন্যায়ের পথে</small><img src="banner.jpg" alt="Voice of Iqbal" onerror="this.remove()"></a>
 <nav class="menu"><a href="./">প্রচ্ছদ</a><a href="./#latest">সর্বশেষ খবর</a></nav>
 <div class="ticker"><b>শিরোনাম</b><div>${tick}${tick}</div></div>
 <main class="content"><article class="full"><h1>${E(title)}</h1>
-<div class="meta" style="display:flex;align-items:center;gap:10px"><span style="background:#d8151c;color:#fff;font:700 15px Georgia,serif;letter-spacing:3px;padding:2px 6px 2px 9px">VOI</span><span><b>${E(author)}</b> • ${date}</span></div>
+<div class="meta" style="display:flex;align-items:center;gap:10px"><span style="background:#d8151c;color:#fff;font:700 15px Georgia,serif;letter-spacing:3px;padding:2px 6px 2px 9px">VOI</span><span>${E(cat)} • <b>${E(author)}</b> • ${date}</span></div>
 <div class="body"><img src="${id}.jpg" alt="">${paras.map(p=>'<p>'+E(p)+'</p>').join('')}</div>
 <div class="share"><a href="https://www.facebook.com/sharer/sharer.php?u=${url}">ফেসবুকে শেয়ার</a><a href="./">আরও খবর</a></div></article></main>
-<footer><b>সত্য ও ন্যায়ের পথে</b>© Voice of Iqbal</footer></div></body></html>
+<footer><b>সত্য ও ন্যায়ের পথে</b>© Voice of Iqbal</footer></div><script src="site.js"><\/script></body></html>
 `;
 }
 const CARD=/<a class="card" href="([^"]+)\.html">[\s\S]*?<\/a>\n?/g;
@@ -117,8 +119,9 @@ async function list(){
     const h=new DOMParser().parseFromString(m[0],'text/html').querySelector('h2');
     const a=document.createElement('a');a.href=SITE+id+'.html';a.textContent=h?h.textContent:id;
     const p=document.createElement('button');p.textContent='ছবি দিন';p.className='line';p.onclick=()=>{repId=id;$('rep').click()};
+    const e=document.createElement('button');e.textContent='লেখা বদলান';e.className='line';e.onclick=()=>edit(id,m[0]);
     const d=document.createElement('button');d.textContent='মুছুন';d.className='line';d.onclick=()=>remove(id,a.textContent);
-    b.append(p,d);row.append(a,b);$('list').append(row);
+    b.append(e,p,d);row.append(a,b);$('list').append(row);
   }
 }
 async function run(fn){
@@ -126,6 +129,23 @@ async function run(fn){
   try{await fn()}catch(e){say('হয়নি: '+e.message+'। আবার চেষ্টা করুন।')}
   busy=false;
 }
+function stopEdit(){
+  editing=null;$('cancel').hidden=true;$('pub').textContent='পোস্ট করুন';
+  $('photo').value='';$('title').value='';$('body').value='';$('prev').hidden=true;
+}
+const edit=(id,card)=>run(async()=>{
+  say('খবরটা আনছি...');
+  const d=new DOMParser().parseFromString(await gh('/contents/'+id+'.html',{raw:true}),'text/html');
+  const t=new DOMParser().parseFromString(card,'text/html').querySelector('time');
+  editing={id,date:t.textContent};
+  $('title').value=d.querySelector('h1').textContent;
+  $('body').value=[...d.querySelectorAll('.body p')].map(p=>p.textContent).join('\n\n');
+  $('author').value=d.querySelector('.meta b')?.textContent||'Voice of Iqbal ডেস্ক';
+  $('cat').value=t.dataset.cat||'অন্যান্য';
+  $('pub').textContent='পরিবর্তন সেভ করুন';$('cancel').hidden=false;$('done').hidden=true;
+  say('লেখা ঠিক করে সেভ করুন। ছবি না দিলে আগের ছবিই থাকবে।');$('title').scrollIntoView({block:'center'});
+});
+$('cancel').onclick=()=>{stopEdit();say('')};
 const remove=(id,title)=>run(async()=>{
   if(!confirm('মুছে ফেলবেন?\n'+title))return;
   say('মুছছি...');
@@ -135,20 +155,25 @@ const remove=(id,title)=>run(async()=>{
   say('মুছে ফেলা হয়েছে');await list();
 });
 $('pub').onclick=()=>run(async()=>{
-  const file=$('photo').files[0],title=$('title').value.trim(),body=$('body').value.trim(),author=$('author').value.trim();
-  if(!file||!title||!body||!author)return say('ফটোকার্ড, শিরোনাম, বিস্তারিত ও নাম সবগুলো দিন');
-  say('পোস্ট হচ্ছে...');$('done').hidden=true;
+  const file=$('photo').files[0],title=$('title').value.trim(),body=$('body').value.trim(),author=$('author').value.trim(),cat=$('cat').value,old=editing;
+  if((!file&&!old)||!title||!body||!author)return say('ফটোকার্ড, শিরোনাম, বিস্তারিত ও নাম সবগুলো দিন');
+  say(old?'সেভ হচ্ছে...':'পোস্ট হচ্ছে...');$('done').hidden=true;
   store.set('voi_author',author);
-  const id='n'+Date.now(),date=today(),img=await jpeg(file,1400);
-  const card=`<a class="card" href="${id}.html"><img src="${id}.jpg" alt="" style="aspect-ratio:auto"><h2>${E(title)}</h2><p>${E(body.replace(/\s+/g,' ').slice(0,130))}…</p><time>${date}</time></a>`;
-  await commit('News: '+title.slice(0,60),async index=>{
-    if(!index.includes('<!--NEWS-->'))throw new Error('প্রথম পাতায় খবর বসানোর জায়গা পাওয়া যায়নি');
-    return [{path:id+'.jpg',b64:img},{path:id+'.html',text:page(id,title,body,author,date)},
-      {path:'index.html',text:index.replace('<!--NEWS-->',()=>'<!--NEWS-->\n'+card)}];
+  const id=old?old.id:'n'+Date.now(),date=old?old.date:today(),img=file&&await jpeg(file,1400);
+  const card=`<a class="card" href="${id}.html"><img src="${id}.jpg" alt="" style="aspect-ratio:auto"><h2>${E(title)}</h2><p>${E(body.replace(/\s+/g,' ').slice(0,130))}…</p><time data-cat="${E(cat)}">${date}</time></a>`;
+  await commit((old?'Edit: ':'News: ')+title.slice(0,60),async index=>{
+    let next;
+    if(old)next=index.replace(CARD,(m,i)=>i===id?card+'\n':m);
+    else{
+      if(!index.includes('<!--NEWS-->'))throw new Error('প্রথম পাতায় খবর বসানোর জায়গা পাওয়া যায়নি');
+      next=index.replace('<!--NEWS-->',()=>'<!--NEWS-->\n'+card);
+    }
+    return [...(img?[{path:id+'.jpg',b64:img}]:[]),{path:id+'.html',text:page(id,title,body,author,date,cat)},{path:'index.html',text:next}];
   });
   $('link').value=SITE+id+'.html';$('done').hidden=false;
-  $('photo').value='';$('title').value='';$('body').value='';$('prev').hidden=true;
-  await list();wait($('link').value);
+  stopEdit();
+  await list();
+  if(old)say('সেভ হয়েছে। ১-৩ মিনিট পরে সাইটে দেখা যাবে। লিঙ্ক আগেরটাই থাকবে।');else wait($('link').value);
 });
 async function wait(url){
   say('পোস্ট হয়েছে। লাইভ হতে ১-৩ মিনিট লাগে, একটু অপেক্ষা করুন...');
