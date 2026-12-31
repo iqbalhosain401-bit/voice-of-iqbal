@@ -12,6 +12,20 @@ if(menu){
 }
 const article=$('article.full'),grid=$('.grid');
 
+const bar=el('form','tools');bar.action='./';
+const inp=el('input');inp.type='search';inp.name='q';inp.value=q.get('q')||'';inp.placeholder='খবর খুঁজুন...';inp.setAttribute('aria-label','খবর খুঁজুন');
+const go=el('button','','খুঁজুন');bar.append(inp,go);$('.top')?.after(bar);
+if(grid)bar.onsubmit=e=>e.preventDefault();
+const mast=$('.banner');
+if(mast&&$('img',mast))mast.classList.add('mast');
+
+// view counts (abacus.jasoncameron.dev); the owner's own phone is not counted
+const API='https://abacus.jasoncameron.dev',NS='voi-iqbal-news',counts=new Map();
+const key=u=>u.split('?')[0].split('/').pop().replace(/\.html$/,'');
+const count=(k,mode='get')=>{if(!counts.has(k))counts.set(k,fetch(`${API}/${mode}/${NS}/${k}`,{cache:'no-store'}).then(r=>r.status===404?0:r.ok?r.json().then(d=>d.value):null).catch(()=>null));return counts.get(k)};
+const label=n=>'👁 '+n.toLocaleString('bn-BD')+' বার পড়া হয়েছে';
+const show=(node,n)=>{if(n!=null&&node)node.append(el('span','views',label(n)))};
+
 function ticker(items){
   const box=$('.ticker div');if(!box||!items.length)return;
   box.textContent='';
@@ -23,25 +37,33 @@ function ticker(items){
   }
 }
 const read=root=>[...root.querySelectorAll('.grid a.card')].map(a=>({url:a.getAttribute('href'),title:$('h2',a).textContent,img:$('img',a)?.getAttribute('src'),date:$('time',a)?.textContent||'',cat:$('time',a)?.dataset.cat||'',node:a}));
-function list(heading,items){
-  const box=el('section','more');const h=el('h3','section');h.append(el('span','',heading));box.append(h);
-  items.forEach(n=>{const a=el('a','row');a.href=n.url;
-    if(n.img){const im=el('img');im.src=n.img;im.alt='';im.loading='lazy';im.onerror=()=>im.remove();a.append(im)}
-    const d=el('div');d.append(el('h4','',n.title),el('time','',n.date));a.append(d);box.append(a)});
+function picture(n){const im=el('img');im.src=n.img;im.alt='';im.loading='lazy';im.onerror=()=>im.remove();return im}
+function related(items){
+  const box=el('section','more');const h=el('h3','section');h.append(el('span','','আরও সংবাদ পড়ুন'));box.append(h);
+  items.forEach(n=>{const a=el('a','over');a.href=n.url;if(n.img)a.append(picture(n));a.append(el('h4','',n.title));box.append(a)});
+  return box;
+}
+function tabs(items){
+  const box=el('section','tabs'),head=el('div','heads'),body=el('div');box.append(head,body);
+  const fill=rows=>{body.textContent='';rows.forEach(n=>{const a=el('a','row');a.href=n.url;if(n.img)a.append(picture(n));a.append(el('h4','',n.title));body.append(a)})};
+  const names=[['সর্বশেষ',async()=>items.slice(0,8)],['জনপ্রিয়',async()=>{const pool=items.slice(0,12),c=await Promise.all(pool.map(n=>count(key(n.url))));return pool.map((n,i)=>[n,c[i]||0]).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0])}]];
+  let current;
+  names.forEach(([name,rows],i)=>{const b=el('button','',name);b.type='button';b.onclick=async()=>{current=b;[...head.children].forEach(x=>x.classList.toggle('on',x===b));const r=await rows();if(current===b)fill(r)};head.append(b);if(!i)b.onclick()});
   return box;
 }
 
 if(grid){
   const items=read(document);ticker(items);
   items.forEach(n=>{if(n.cat){const t=$('time',n.node);t.textContent=n.cat+' • '+n.date}});
-  const search=el('input','search');search.type='search';search.placeholder='খবর খুঁজুন...';search.setAttribute('aria-label','খবর খুঁজুন');
-  const head=$('#latest');head.before(search);
+  const search=$('.tools input')||el('input');
+  const head=$('#latest');
   if(cat)$('span',head).textContent=cat;
   const none=el('p','none','এখানে এখনো কোনো খবর নেই।');grid.after(none);
   const filter=()=>{const s=search.value.trim().toLowerCase();let count=0;
     items.forEach(n=>{const show=(!cat||n.cat===cat)&&(!s||n.node.textContent.toLowerCase().includes(s));n.node.hidden=!show;n.node.classList.toggle('lead',show&&!count);if(show)count++});
     none.hidden=count>0};
   grid.classList.add('js');search.oninput=filter;filter();
+  if(items.length)$('.content').append(tabs(items));
 }
 
 const banner=$('.banner');
@@ -53,8 +75,10 @@ if(banner){
 
 const foot=$('footer');
 if(foot&&!$('.contact',foot)){
+  const nav=el('nav','flinks');[['প্রচ্ছদ',''],...CATS.map(c=>[c,c])].forEach(([n,c])=>{const a=el('a','',n);a.href=c?'./?cat='+encodeURIComponent(c):'./';nav.append(a)});
+  $('b',foot).after(el('div','who','পরিচালনায়: ইকবাল হোসাইন'),nav);
   const p=el('div','contact','যোগাযোগ ও বিজ্ঞাপন: ');const m=el('a','','iqbalhosain401@gmail.com');m.href='mailto:iqbalhosain401@gmail.com';p.append(m);
-  $('b',foot).after(p);
+  nav.before(p);
 }
 
 if(article){
@@ -64,30 +88,32 @@ if(article){
     const b=el('button','','লিঙ্ক কপি');b.type='button';
     b.onclick=async()=>{try{await navigator.clipboard.writeText(url);b.textContent='কপি হয়েছে ✓'}catch(e){prompt('লিঙ্ক কপি করুন',url)}};
     const w=el('a','wa','হোয়াটসঅ্যাপ');w.href='https://wa.me/?text='+encodeURIComponent(document.title+' '+url);
-    share.append(w,b);
+    const link=(c,n,h)=>{const a=el('a',c,n);a.href=h;return a};
+    const x=link('x','X','https://twitter.com/intent/tweet?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(document.title));
+    const tg=link('tg','টেলিগ্রাম','https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(document.title));
+    share.querySelector('a[href="./"]')?.remove();
+    share.append(w,x,tg,b);share.before(el('h3','sharehead','সংবাদটি শেয়ার করুন'));
   }
+  // reading settings: text size and print
+  const set=el('div','reading'),body=$('.body',article);
+  let size=17;try{size=+localStorage.getItem('voi_size')||17}catch(e){}
+  const apply=()=>{body.style.fontSize=size+'px';try{localStorage.setItem('voi_size',size)}catch(e){}};apply();
+  [['অ−',()=>{size=Math.max(15,size-2);apply()}],['অ+',()=>{size=Math.min(27,size+2);apply()}],['🖨 প্রিন্ট',()=>print()]].forEach(([n,f])=>{const btn=el('button','',n);btn.type='button';btn.onclick=f;set.append(btn)});
+  body.before(set);
   fetch('index.html',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
     const items=read(new DOMParser().parseFromString(t,'text/html'));ticker(items);
     const here=location.pathname.split('/').pop().replace(/\.html$/,'');
     const rest=items.filter(n=>n.url.replace(/\.html$/,'')!==here);
-    if(rest.length)$('.content').append(list('আরও খবর',rest.slice(0,6)));
+    if(rest.length)$('.content').append(related(rest.slice(0,5)),tabs(rest));
   }).catch(()=>{});
 }
 
-// view counts (abacus.jasoncameron.dev); the owner's own phone is not counted
-(()=>{
-  const API='https://abacus.jasoncameron.dev',NS='voi-iqbal-news';
-  const key=u=>u.split('?')[0].split('/').pop().replace(/\.html$/,'');
-  const get=(mode,k)=>fetch(`${API}/${mode}/${NS}/${k}`,{cache:'no-store'}).then(r=>r.status===404?{value:0}:r.ok?r.json():null).catch(()=>null);
-  const label=n=>'👁 '+n.toLocaleString('bn-BD')+' বার পড়া হয়েছে';
-  const show=(node,d)=>{if(d&&node)node.append(el('span','views',label(d.value)))};
-  if(article){
-    const k=key(location.pathname),mark='voi_seen_'+k;
-    let mode='hit';
-    try{if(localStorage.getItem('voi_token')||sessionStorage.getItem(mark))mode='get';else sessionStorage.setItem(mark,'1')}catch(e){}
-    get(mode,k).then(d=>show($('.meta',article),d));
-  }
-  // first 12 only: the service limits how fast one reader may ask
-  if(grid)[...grid.querySelectorAll('a.card')].slice(0,12).forEach(c=>get('get',key(c.getAttribute('href'))).then(d=>show(c,d)));
-})();
+if(article){
+  const k=key(location.pathname),mark='voi_seen_'+k;
+  let mode='hit';
+  try{if(localStorage.getItem('voi_token')||sessionStorage.getItem(mark))mode='get';else sessionStorage.setItem(mark,'1')}catch(e){}
+  count(k,mode).then(n=>show($('.meta',article),n));
+}
+// first 12 only: the service limits how fast one reader may ask
+if(grid)[...grid.querySelectorAll('a.card')].slice(0,12).forEach(c=>count(key(c.getAttribute('href'))).then(n=>show(c,n)));
 })();
