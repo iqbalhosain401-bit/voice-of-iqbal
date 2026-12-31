@@ -73,4 +73,21 @@ if(article){
     if(rest.length)$('.content').append(list('আরও খবর',rest.slice(0,6)));
   }).catch(()=>{});
 }
+
+// view counts (abacus.jasoncameron.dev); the owner's own phone is not counted
+(()=>{
+  const API='https://abacus.jasoncameron.dev',NS='voi-iqbal-news';
+  const key=u=>u.split('?')[0].split('/').pop().replace(/\.html$/,'');
+  const get=(mode,k)=>fetch(`${API}/${mode}/${NS}/${k}`,{cache:'no-store'}).then(r=>r.status===404?{value:0}:r.ok?r.json():null).catch(()=>null);
+  const label=n=>'👁 '+n.toLocaleString('bn-BD')+' বার পড়া হয়েছে';
+  const show=(node,d)=>{if(d&&node)node.append(el('span','views',label(d.value)))};
+  if(article){
+    const k=key(location.pathname),mark='voi_seen_'+k;
+    let mode='hit';
+    try{if(localStorage.getItem('voi_token')||sessionStorage.getItem(mark))mode='get';else sessionStorage.setItem(mark,'1')}catch(e){}
+    get(mode,k).then(d=>show($('.meta',article),d));
+  }
+  // first 12 only: the service limits how fast one reader may ask
+  if(grid)[...grid.querySelectorAll('a.card')].slice(0,12).forEach(c=>get('get',key(c.getAttribute('href'))).then(d=>show(c,d)));
+})();
 })();

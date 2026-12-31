@@ -155,3 +155,4 @@ footer{background:#0b1f14;padding:28px 16px}
 .top{flex-direction:row-reverse;align-items:center;padding:7px 36px}
 .top span:last-child{font-size:17px;font-weight:700;color:#ffe27a}
 @media(max-width:720px){.top{padding:6px 14px}}
+.views{display:inline-block;margin-left:10px;font-size:14px;font-weight:700;color:var(--green);white-space:nowrap}
