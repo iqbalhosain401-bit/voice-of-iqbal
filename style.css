@@ -197,3 +197,21 @@ footer .who{margin-top:8px;font-weight:700}
 .flinks{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:10px 0;border-top:1px solid rgba(255,255,255,.2);padding-top:10px}
 .flinks a{color:#fff}
 @media print{.tools,.menu,.ticker,.reading,.share,.sharehead,.more,.tabs,.tip,footer{display:none!important}}
+
+/* black header, turning VOI logo */
+.banner.photo{background:#0e0e0f}
+.banner.photo img{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 92%,transparent)}
+.brand .motto{color:#ffe27a}
+.brand .spin{display:block;align-self:center;perspective:700px}
+.brand .logo{--w:200px;--h:90px;--d:18px;display:block;position:relative;width:var(--w);height:var(--h);padding:0;background:none;transform-style:preserve-3d;animation:voiturn 3.2s ease-in-out infinite}
+.brand .logo i{position:absolute;top:0;height:100%;font-style:normal;background:#e3121b;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.brand .logo .front,.brand .logo .back{left:0;width:100%;display:flex;align-items:center;justify-content:center;padding-left:14px;box-sizing:border-box}
+.brand .logo .front{transform:translateZ(calc(var(--d)/2))}
+.brand .logo .back{transform:rotateY(180deg) translateZ(calc(var(--d)/2))}
+.brand .logo .left,.brand .logo .right{width:var(--d);left:calc((var(--w) - var(--d))/2);background:#9c0b12}
+.brand .logo .left{transform:rotateY(-90deg) translateZ(calc(var(--w)/2))}
+.brand .logo .right{transform:rotateY(90deg) translateZ(calc(var(--w)/2))}
+@keyframes voiturn{0%,35%{transform:rotateY(0)}100%{transform:rotateY(360deg)}}
+@media(max-width:640px){.brand .logo{--w:150px;--h:68px;--d:14px}.brand .logo .front,.brand .logo .back{padding-left:9px}}
+footer .addr{margin:6px 0 10px}
+footer a.fb{display:inline-block;background:#1877f2;color:#fff;border-radius:4px;padding:6px 16px;font-weight:700;margin-bottom:4px}

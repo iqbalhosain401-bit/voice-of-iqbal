@@ -20,8 +20,9 @@ const mast=$('.banner');
 if(mast){
   // the header photo has its own file, so the banner button on the posting page cannot replace it
   mast.textContent='';mast.classList.add('photo');
-  const brand=el('div','brand');brand.append(el('span','logo','VOI'),el('span','name','Voice of Iqbal'),el('span','motto','সত্য ও ন্যায়ের পথে'));
-  const me=el('img');me.src='header.jpg';me.alt='ইকবাল হোসাইন';mast.append(brand,me);
+  const brand=el('div','brand');const spin=el('span','spin'),cube=el('span','logo');spin.setAttribute('aria-label','VOI');['front','back','left','right'].forEach(f=>cube.append(el('i',f,f==='front'||f==='back'?'VOI':'')));spin.append(cube);
+  brand.append(spin,el('span','name','Voice of Iqbal'),el('span','motto','সত্য ও ন্যায়ের পথে'));
+  const me=el('img');me.src='header2.jpg';me.alt='ইকবাল হোসাইন';mast.append(brand,me);
 }
 
 // view counts (abacus.jasoncameron.dev); the owner's own phone is not counted
@@ -80,8 +81,9 @@ if(banner){
 
 const foot=$('footer');
 if(foot&&!$('.contact',foot)){
+  const fb=el('a','fb','ফেসবুকে আমাদের সাথে থাকুন');fb.href='https://www.facebook.com/share/1AMPvVW3Bx/';fb.target='_blank';fb.rel='noopener';
   const nav=el('nav','flinks');[['প্রচ্ছদ',''],...CATS.map(c=>[c,c])].forEach(([n,c])=>{const a=el('a','',n);a.href=c?'./?cat='+encodeURIComponent(c):'./';nav.append(a)});
-  $('b',foot).after(el('div','who','পরিচালনায়: ইকবাল হোসাইন'),nav);
+  $('b',foot).after(el('div','who','পরিচালনায়: ইকবাল হোসাইন'),el('div','addr','ঠিকানা: নয়নপুর, সালদানদী, কসবা, ব্রাহ্মণবাড়িয়া'),fb,nav);
   const p=el('div','contact','যোগাযোগ ও বিজ্ঞাপন: ');const m=el('a','','iqbalhosain401@gmail.com');m.href='mailto:iqbalhosain401@gmail.com';p.append(m);
   nav.before(p);
 }
