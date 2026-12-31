@@ -17,7 +17,12 @@ const inp=el('input');inp.type='search';inp.name='q';inp.value=q.get('q')||'';in
 const go=el('button','','খুঁজুন');bar.append(inp,go);$('.top')?.after(bar);
 if(grid)bar.onsubmit=e=>e.preventDefault();
 const mast=$('.banner');
-if(mast&&$('img',mast))mast.classList.add('mast');
+if(mast){
+  // the header photo has its own file, so the banner button on the posting page cannot replace it
+  mast.textContent='';mast.classList.add('photo');
+  const brand=el('div','brand');brand.append(el('span','logo','VOI'),el('span','name','Voice of Iqbal'),el('span','motto','সত্য ও ন্যায়ের পথে'));
+  const me=el('img');me.src='header.jpg';me.alt='ইকবাল হোসাইন';mast.append(brand,me);
+}
 
 // view counts (abacus.jasoncameron.dev); the owner's own phone is not counted
 const API='https://abacus.jasoncameron.dev',NS='voi-iqbal-news',counts=new Map();
