@@ -215,3 +215,21 @@ footer .who{margin-top:8px;font-weight:700}
 @media(max-width:640px){.brand .logo{--w:150px;--h:68px;--d:14px}.brand .logo .front,.brand .logo .back{padding-left:9px}}
 footer .addr{margin:6px 0 10px}
 footer a.fb{display:inline-block;background:#1877f2;color:#fff;border-radius:4px;padding:6px 16px;font-weight:700;margin-bottom:4px}
+
+/* three columns on black: logo, advice, photo */
+.banner.photo{grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;padding:12px 0 0 10px;background:#0e0e0f}
+.banner.photo .brand{grid-column:1;grid-row:1}
+.banner.photo img{grid-column:3;grid-row:1;height:290px}
+.banner.photo .tip{grid-column:2;grid-row:1;align-self:center;justify-self:stretch;margin:0;padding:0;background:none;border:0;text-align:center}
+.banner.photo .tip span{display:block;margin:0 0 8px;color:#ffe27a;font-size:15px;font-weight:700}
+.banner.photo .tip p{display:block;margin:0;color:#fff;font:700 30px/1.5 "Noto Serif Bengali",serif}
+.brand .logo i.front,.brand .logo i.back{background:#e3121b;color:#fff}
+@media(max-width:640px){
+.banner.photo{column-gap:6px;padding-left:8px}
+.brand .logo{--w:108px;--h:54px;--d:11px;font-size:30px;letter-spacing:5px}
+.brand .logo .front,.brand .logo .back{padding-left:5px}
+.brand .name{font-size:13px;padding:0 4px}.brand .motto{font-size:11px}
+.banner.photo img{height:180px}
+.banner.photo .tip span{font-size:12px;margin-bottom:4px}
+.banner.photo .tip p{font-size:18px;line-height:1.5}
+}
