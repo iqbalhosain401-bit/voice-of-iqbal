@@ -233,3 +233,7 @@ footer a.fb{display:inline-block;background:#1877f2;color:#fff;border-radius:4px
 .banner.photo .tip span{font-size:12px;margin-bottom:4px}
 .banner.photo .tip p{font-size:18px;line-height:1.5}
 }
+.banner.photo .tip p small{display:block;margin-top:6px;font:400 .6em/1.4 "Hind Siliguri",sans-serif;color:#ffe27a;border:0;padding:0}
+.banner.photo .tip p.in{animation:tipin .6s ease both}
+@keyframes tipin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(max-width:640px){.banner.photo .tip p{font-size:17px}.banner.photo{height:200px}.banner.photo img{align-self:end}}
